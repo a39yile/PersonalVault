@@ -1,0 +1,76 @@
+# 构建记录（Build Records）
+
+所有版本均在 **Android 手机内的 Linux 沙箱**（PRoot + Alpine Linux, aarch64）中构建，
+不使用 Windows / Android Studio，全程 AI 辅助开发。
+
+## 构建环境
+
+| 组件 | 版本 / 路径 |
+|------|-------------|
+| JDK | OpenJDK 17.0.18（Alpine, aarch64）`/usr/lib/jvm/java-17-openjdk` |
+| Gradle | 9.9.2 `/opt/gradle-9.9.2` |
+| Android Gradle Plugin | 9.4.1（内置 Kotlin 支持，无需 kotlin.android 插件） |
+| Kotlin | 2.4.20（compose / serialization 插件同版本） |
+| Compose BOM | 2026.09.00 |
+| COUI | io.github.suqi8.coui.kmp:coui-ui:2.1.0（Maven Central） |
+| SDK Platform | android-37.0（API 37） |
+| Build Tools | 37.0.0（aapt2 经 qemu-x86_64 包装运行） |
+| minSdk / targetSdk | 26 / 37 |
+
+构建命令：
+
+```sh
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk
+export PATH=$JAVA_HOME/bin:$PATH
+/opt/gradle-9.9.2/bin/gradle :app:assembleDebug --no-daemon
+```
+
+## 沙箱适配要点（aarch64 PRoot 跑 x86_64 Android 工具链）
+
+1. **JDK 21 不可用**：PRoot 下 JIT mprotect(PROT_EXEC) 失败，统一使用 JDK 17。
+2. **aapt2 daemon 修复（关键）**：AGP 9.4.1 从 maven 构件
+   `com.android.tools.build:aapt2:9.4.1-15978811` 解压 x86_64 aapt2，
+   直接运行失败（Daemon startup failed）。
+   修复：替换 Gradle maven 缓存中的 `aapt2-9.4.1-15978811-linux.jar`，
+   jar 内 `aapt2` 换成如下 wrapper（原生二进制保留为 `aapt2.orig`）：
+
+   ```sh
+   #!/bin/sh
+   DIR=$(dirname "$0")
+   chmod +x "$DIR/aapt2.orig"   # Gradle 解压后无执行位，qemu 会报 Exec format error
+   LD_LIBRARY_PATH=/opt/x86lib exec /usr/bin/qemu-x86_64 "$DIR/aapt2.orig" "$@"
+   ```
+
+   注意：改 transform 输出目录无效（每次构建会重新解压覆盖），必须改 maven 缓存 jar 本体。
+3. **AGP 9 内置 Kotlin**：不要再 apply `org.jetbrains.kotlin.android`，否则报错。
+4. **COUI ThemeController** 的 `colorSchemeMode` 为只读 val，切换亮度模式需
+   `remember(mode)` 重建 controller。
+
+## 版本构建明细
+
+| 版本 | 构建时间 (Asia/Shanghai) | 结果 | APK 大小 | SHA-256 | 日志 |
+|------|--------------------------|------|----------|---------|------|
+| v0.1.0 | 2026-12-08 17:24 | BUILD SUCCESSFUL (18s) | 22,501,544 B | `6e4ea5d0…c5f0e8` | [v0.1.0-build.log](build-logs/v0.1.0-build.log) |
+| v0.1.1 | 2026-12-08 17:41 | BUILD SUCCESSFUL (27s) | 29,092,935 B | `80979b2a…d743c7cf` | [v0.1.1-build.log](build-logs/v0.1.1-build.log) |
+| v0.1.2 | 2026-12-08 17:45 | BUILD SUCCESSFUL (32s) | 28,694,707 B | `55dcee8b…c4972ef` | [v0.1.2-build.log](build-logs/v0.1.2-build.log) |
+| v0.1.3 | 2026-12-08 18:08 | BUILD SUCCESSFUL (29s) | 28,842,343 B | `532adc28…ba0b89d7` | [v0.1.3-build.log](build-logs/v0.1.3-build.log) |
+
+完整 SHA-256：
+
+```
+6e4ea5d0679b97e2d12cff91c549ad63ebe882a93517458812215eb415c5f0e8  PersonalVault_0.1.0.apk
+80979b2ad440bf8d9983565e3f0ca55c0f05b577484b7baf892a2472d743c7cf  PersonalVault_0.1.1.apk
+55dcee8b89e593cf1ccbd0d88581971b315c3f00020ef4c6fcb8266f5c4972ef  PersonalVault_0.1.2.apk
+```
+
+## 排错历程（v0.1.0 首次构建，8 轮迭代）
+
+| 轮次 | 错误 | 处理 |
+|------|------|------|
+| 1 | kotlin.android 插件与 AGP9 冲突 | 移除插件，用 AGP 内置 Kotlin |
+| 2 | SDK location not found | 写 local.properties 指向 /opt/android-sdk |
+| 3 | COUI ThemeController val 重赋值 | remember(mode) 重建 |
+| 4-7 | aapt2 Daemon startup failed / Exec format error | 定位 maven jar → qemu wrapper + chmod 修复 |
+| 8 | 图标 vector fillColor="none" 非法 | 改 #00FFFFFF 透明填充 → BUILD SUCCESSFUL |
+
+各版本 APK 以 GitHub Release 附件形式发布（仓库本体只存源码与构建记录，避免大文件膨胀）。

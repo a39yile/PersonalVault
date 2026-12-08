@@ -1,0 +1,19 @@
+# Gradle
+.gradle/
+build/
+app/build/
+local.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# 密钥与敏感文件（严禁入库）
+*.jks
+*.keystore
+keystore.properties
+*.pem
+
+# 大文件：APK 走 GitHub Release，不入 git
+*.apk
