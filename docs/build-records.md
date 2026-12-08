@@ -53,6 +53,7 @@ export PATH=$JAVA_HOME/bin:$PATH
 | v0.1.0 | 2026-12-08 17:24 | BUILD SUCCESSFUL (18s) | 22,501,544 B | `6e4ea5d0…c5f0e8` | [v0.1.0-build.log](build-logs/v0.1.0-build.log) |
 | v0.1.1 | 2026-12-08 17:41 | BUILD SUCCESSFUL (27s) | 29,092,935 B | `80979b2a…d743c7cf` | [v0.1.1-build.log](build-logs/v0.1.1-build.log) |
 | v0.1.2 | 2026-12-08 17:45 | BUILD SUCCESSFUL (32s) | 28,694,707 B | `55dcee8b…c4972ef` | [v0.1.2-build.log](build-logs/v0.1.2-build.log) |
+| v0.1.3 | 2026-12-08 18:08 | BUILD SUCCESSFUL (29s) | 28,842,343 B | `532adc28…ba0b89d7` | [v0.1.3-build.log](build-logs/v0.1.3-build.log) |
 
 完整 SHA-256：
 

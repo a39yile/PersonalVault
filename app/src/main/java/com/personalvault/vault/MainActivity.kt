@@ -24,6 +24,8 @@ import com.personalvault.vault.ui.theme.ProvideSafeAreaInsets
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 阶段2：初始化多档案管理器（每档案独立 AES-256-GCM 密钥 + 加密文件）
+        com.personalvault.vault.data.VaultManager.init(this)
         enableEdgeToEdge()
         setContent {
             ProvideSafeAreaInsets {
