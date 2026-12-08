@@ -15,7 +15,8 @@ TOTP：
   与 RFC 4648 Base32 编解码，并支持 `otpauth://` 链接的解析与反向生成；
   已用 RFC 4226 附录 D、RFC 6238 附录 B 官方向量交叉验证
 - 底部导航改为三个标签页：密码 / 验证码 / 工具
-- 验证码列表：分组大号码、倒计时环（最后 5 秒转红）、预览下一个码、点卡片即敏感复制
+- 验证码列表：分组大号码、倒计时环（最后 5 秒转红）、预览下一个码、**双击卡片**复制（敏感剪贴板）；
+  单击只弹手势提示、不复制，避免滑动列表时误触发；列表上方有常驻「双击复制」提示
 - 添加方式：相机扫码（Camposer + ML Kit 条码识别，自动回填服务名/账号/密钥/参数）、
   手动录入（密钥自动去空格转大写 + 合法性校验 + 实时码预览）、随机生成密钥
 - 高级项可调算法 / 位数 / 周期；周期非 30 秒时卡片上会标注
@@ -40,9 +41,14 @@ TOTP：
 新增依赖：`io.github.ujizin:camposer[:code-scanner]:1.0.3`、`androidx.camera:camera-core:1.5.3`
 （APK 因内置 ML Kit 条码模型由 28.8MB 增至 51.4MB）
 
+ABI 支持：在 `defaultConfig.ndk.abiFilters` 显式声明
+`armeabi-v7a / arm64-v8a / x86 / x86_64`，不再依赖默认行为。
+已校验 `lib/armeabi-v7a/libbarhopper_v3.so`（ML Kit 条码识别，3.2MB）的 ELF `e_machine`
+为 0x28（ARM 32 位）而非 0xB7（AArch64），即 32 位 ARM 设备上扫码可正常工作。
+
 - 构建日志：`docs/build-logs/v0.1.4-build.log`
-- APK：53,885,257 字节
-  SHA-256 `188fb6b51ddf6e8884b7cbf25c852aa3e31b214f787d4ef3d0b7eff60facf195`
+- APK：53,885,341 字节
+  SHA-256 `03aa04457f7b8c63825e64413af4e9632ae9432f9672dba776fdc011a456713c`
 
 ## v0.1.3 (versionCode 4) — 2026-12-08 18:08
 

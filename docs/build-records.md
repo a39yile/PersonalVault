@@ -54,7 +54,7 @@ export PATH=$JAVA_HOME/bin:$PATH
 | v0.1.1 | 2026-12-08 17:41 | BUILD SUCCESSFUL (27s) | 29,092,935 B | `80979b2a…d743c7cf` | [v0.1.1-build.log](build-logs/v0.1.1-build.log) |
 | v0.1.2 | 2026-12-08 17:45 | BUILD SUCCESSFUL (32s) | 28,694,707 B | `55dcee8b…c4972ef` | [v0.1.2-build.log](build-logs/v0.1.2-build.log) |
 | v0.1.3 | 2026-12-08 18:08 | BUILD SUCCESSFUL (29s) | 28,842,343 B | `532adc28…ba0b89d7` | [v0.1.3-build.log](build-logs/v0.1.3-build.log) |
-| v0.1.4 | 2026-12-08 19:25 | BUILD SUCCESSFUL (56s, --rerun-tasks) | 53,885,257 B | `188fb6b5…0facf195` | [v0.1.4-build.log](build-logs/v0.1.4-build.log) |
+| v0.1.4 | 2026-12-08 19:33 | BUILD SUCCESSFUL (46s, --rerun-tasks) | 53,885,341 B | `03aa0445…a456713c` | [v0.1.4-build.log](build-logs/v0.1.4-build.log) |
 
 完整 SHA-256：
 
@@ -63,10 +63,14 @@ export PATH=$JAVA_HOME/bin:$PATH
 80979b2ad440bf8d9983565e3f0ca55c0f05b577484b7baf892a2472d743c7cf  PersonalVault_0.1.1.apk
 55dcee8b89e593cf1ccbd0d88581971b315c3f00020ef4c6fcb8266f5c4972ef  PersonalVault_0.1.2.apk
 532adc289ddfbfef8a0977a3894c41bac0b03e4e4799e5930603dd2bba0b89d7  PersonalVault_0.1.3.apk
-188fb6b51ddf6e8884b7cbf25c852aa3e31b214f787d4ef3d0b7eff60facf195  PersonalVault_0.1.4-totp.apk
+03aa04457f7b8c63825e64413af4e9632ae9432f9672dba776fdc011a456713c  PersonalVault_0.1.4-totp.apk
 ```
 
 ### v0.1.4 说明
+
+支持的 ABI：`armeabi-v7a`、`arm64-v8a`、`x86`、`x86_64`，已在 `ndk.abiFilters` 中显式声明。
+32 位 ARM 设备可用扫码：`libbarhopper_v3.so`（ML Kit）在 armeabi-v7a 下为
+真实 ARM 32 位 ELF（`e_machine=0x28`）。
 
 新增依赖 `io.github.ujizin:camposer:1.0.3`、`io.github.ujizin:camposer-code-scanner:1.0.3`、
 `androidx.camera:camera-core:1.5.3`。APK 由 28.8MB 增至 51.4MB，

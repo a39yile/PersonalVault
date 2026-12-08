@@ -1,9 +1,11 @@
 package com.personalvault.vault.ui.totp
 
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -72,7 +74,8 @@ import kotlinx.coroutines.delay
  * 验证码列表页（认证器）。
  *
  * - 每张卡片：服务名/账号、分组显示的验证码、剩余秒数倒计时环；
- *   点击整卡复制验证码（敏感剪贴板）。倒计时环最后 5 秒变红提示。
+ *   双击整卡复制验证码（敏感剪贴板），单击只提示手势以免误复制。
+ *   倒计时环最后 5 秒变红提示。
  * - 刷新：每 250ms 检查一次周期边界，到点整体重算，不在每帧重算 HMAC。
  * - 右下 FAB 展开：扫描二维码 / 手动输入 / 导入、导出。
  */
@@ -148,15 +151,26 @@ fun TotpListScreen(
                     )
                 }
             } else {
+                Text(
+                    str("key:totpDoubleTapHint"),
+                    color = tokens.onSurfaceVariant,
+                    fontFamily = tokens.fontFamily,
+                    fontSize = 11.sp,
+                    modifier = Modifier.padding(bottom = tokens.spaceS),
+                )
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(tokens.spaceS)) {
                     items(list, key = { it.id }) { e ->
                         TotpCard(
                             entry = e,
                             now = now,
                             tokens = tokens,
-                            onClick = {
+                            onCopy = {
                                 // 回调发生在非组合上下文，用 LocaleManager 直接取文案
                                 copySensitive(ctx, LocaleManager.t("key:totpTool"), e.code(now))
+                            },
+                            onSingleTap = {
+                                Toast.makeText(ctx, LocaleManager.t("key:totpDoubleTapHint"),
+                                    Toast.LENGTH_SHORT).show()
                             },
                             onEdit = { onOpenEditor(e) },
                             onDelete = { vm.delete(e.id) },
@@ -178,12 +192,14 @@ fun TotpListScreen(
     // 导入/导出对话框由 AppRoot 统一托管（避免 StateFlow 在组合中直接解引用）
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TotpCard(
     entry: TotpEntry,
     now: Long,
     tokens: DesignTokens,
-    onClick: () -> Unit,
+    onCopy: () -> Unit,
+    onSingleTap: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -207,7 +223,10 @@ private fun TotpCard(
         Modifier
             .fillMaxWidth()
             .background(tokens.surface, RoundedCornerShape(tokens.cornerMedium))
-            .clickable(onClick = onClick)
+            .combinedClickable(
+                onClick = onSingleTap,
+                onDoubleClick = onCopy,
+            )
             .padding(start = tokens.spaceM, end = 4.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -18,6 +18,13 @@ android {
         targetSdk = 37
         versionCode = 5
         versionName = "0.1.4"
+
+        // 显式声明支持的 ABI，不依赖默认行为：
+        // 32 位 ARM（armeabi-v7a）与 64 位 ARM 都要保证带全 ML Kit 条码识别的原生库，
+        // x86/x86_64 保留给模拟器调试。
+        ndk {
+            abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+        }
     }
 
     buildTypes {
