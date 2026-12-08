@@ -54,6 +54,7 @@ export PATH=$JAVA_HOME/bin:$PATH
 | v0.1.1 | 2026-12-08 17:41 | BUILD SUCCESSFUL (27s) | 29,092,935 B | `80979b2a…d743c7cf` | [v0.1.1-build.log](build-logs/v0.1.1-build.log) |
 | v0.1.2 | 2026-12-08 17:45 | BUILD SUCCESSFUL (32s) | 28,694,707 B | `55dcee8b…c4972ef` | [v0.1.2-build.log](build-logs/v0.1.2-build.log) |
 | v0.1.3 | 2026-12-08 18:08 | BUILD SUCCESSFUL (29s) | 28,842,343 B | `532adc28…ba0b89d7` | [v0.1.3-build.log](build-logs/v0.1.3-build.log) |
+| v0.1.4 | 2026-12-08 19:25 | BUILD SUCCESSFUL (56s, --rerun-tasks) | 53,885,257 B | `188fb6b5…0facf195` | [v0.1.4-build.log](build-logs/v0.1.4-build.log) |
 
 完整 SHA-256：
 
@@ -61,7 +62,21 @@ export PATH=$JAVA_HOME/bin:$PATH
 6e4ea5d0679b97e2d12cff91c549ad63ebe882a93517458812215eb415c5f0e8  PersonalVault_0.1.0.apk
 80979b2ad440bf8d9983565e3f0ca55c0f05b577484b7baf892a2472d743c7cf  PersonalVault_0.1.1.apk
 55dcee8b89e593cf1ccbd0d88581971b315c3f00020ef4c6fcb8266f5c4972ef  PersonalVault_0.1.2.apk
+532adc289ddfbfef8a0977a3894c41bac0b03e4e4799e5930603dd2bba0b89d7  PersonalVault_0.1.3.apk
+188fb6b51ddf6e8884b7cbf25c852aa3e31b214f787d4ef3d0b7eff60facf195  PersonalVault_0.1.4-totp.apk
 ```
+
+### v0.1.4 说明
+
+新增依赖 `io.github.ujizin:camposer:1.0.3`、`io.github.ujizin:camposer-code-scanner:1.0.3`、
+`androidx.camera:camera-core:1.5.3`。APK 由 28.8MB 增至 51.4MB，
+增量主要是 ML Kit 条码识别的 tflite 模型（`assets/mlkit_barcode_models/`，约 930KB）
+及其原生库；该类库仅提供 aarch64/arm 原生实现，因此扫码功能只能在真机验证，
+模拟器需使用 arm64 镜像。
+
+Camposer 是 Compose Multiplatform 库，`rememberCameraSession` 位于
+`com.ujizin.camposer.session` 包（不是库根包），选择器用 `CamSelector.Back`；
+分析器通过 `CameraSession.rememberCodeImageAnalyzer(...)` 获得。
 
 ## 排错历程（v0.1.0 首次构建，8 轮迭代）
 
