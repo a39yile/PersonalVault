@@ -66,7 +66,8 @@ Personal Vault 内置 **简体中文（zh-CN）** 与 **English（en）**。
 
 ## 5. 键清单
 
-全部 163 个键的中英对照见 [language-keys.md](../../sdcard/01/language-keys.md)（随包附带）。
+全部键的中英对照见设备上的 `language-keys.md`
+（`/sdcard/01/PersonalVault-0.2.1/`，随包附带；也可用 `scripts/gen-language-pack.py` 重新生成）。
 也可以在 App 内「设置 → 语言 → **导出模板**」直接生成一份英文全量模板，
 改完 `id` / `name` 和 `strings` 的值就是你的语言包。
 

@@ -4,7 +4,7 @@ import json, os, re, sys
 
 ROOT = '/var/minis/workspace/PersonalVault'
 LOC = os.path.join(ROOT, 'app/src/main/assets/locales')
-OUT = '/var/minis/mounts/01'
+OUT = '/var/minis/mounts/01/PersonalVault-0.2.1'
 
 def parse(path):
     d = {}
