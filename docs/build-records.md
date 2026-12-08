@@ -55,6 +55,8 @@ export PATH=$JAVA_HOME/bin:$PATH
 | v0.1.2 | 2026-12-08 17:45 | BUILD SUCCESSFUL (32s) | 28,694,707 B | `55dcee8b…c4972ef` | [v0.1.2-build.log](build-logs/v0.1.2-build.log) |
 | v0.1.3 | 2026-12-08 18:08 | BUILD SUCCESSFUL (29s) | 28,842,343 B | `532adc28…ba0b89d7` | [v0.1.3-build.log](build-logs/v0.1.3-build.log) |
 | v0.1.4 | 2026-12-08 19:33 | BUILD SUCCESSFUL (46s, --rerun-tasks) | 53,885,341 B | `03aa0445…a456713c` | [v0.1.4-build.log](build-logs/v0.1.4-build.log) |
+| v0.2.0 | 2026-12-08 20:12 | BUILD SUCCESSFUL (1m40s, release+R8) | 30,066,096 B (未加固) | — | [v0.2.0-build.log](build-logs/v0.2.0-build.log) |
+| v0.2.0-xop | 2026-12-08 20:15 | 加固 OK (STRIPPED / 1447 方法抽空) | 33,276,799 B | `ea370b2b…baf10e13` | [v0.2.0-hardening.log](build-logs/v0.2.0-hardening.log) |
 
 完整 SHA-256：
 
@@ -64,6 +66,7 @@ export PATH=$JAVA_HOME/bin:$PATH
 55dcee8b89e593cf1ccbd0d88581971b315c3f00020ef4c6fcb8266f5c4972ef  PersonalVault_0.1.2.apk
 532adc289ddfbfef8a0977a3894c41bac0b03e4e4799e5930603dd2bba0b89d7  PersonalVault_0.1.3.apk
 03aa04457f7b8c63825e64413af4e9632ae9432f9672dba776fdc011a456713c  PersonalVault_0.1.4-totp.apk
+ea370b2be0969a2f9e6edab62e0f9996a85b83d393b80135c58df9d1baf10e13  PersonalVault_0.2.0_xop.apk
 ```
 
 ### v0.1.4 说明
@@ -93,3 +96,10 @@ Camposer 是 Compose Multiplatform 库，`rememberCameraSession` 位于
 | 8 | 图标 vector fillColor="none" 非法 | 改 #00FFFFFF 透明填充 → BUILD SUCCESSFUL |
 
 各版本 APK 以 GitHub Release 附件形式发布（仓库本体只存源码与构建记录，避免大文件膨胀）。
+## v0.2.0 加固链
+
+加固工具 XopProtector 0.8.6 的 `:packer` 是纯 Java 模块，可在本沙箱用
+Gradle 8.14.3 + JDK 17 直接构建；壳产物（`shell-files/`）取自官方 Windows 便携包，
+内含跨平台 `protector-packer.jar` 与 4 个 ABI 的 `libprotector.so`，无需本机跑 NDK。
+
+完整根因分析、复现命令与校验方法见 [hardening.md](hardening.md)。

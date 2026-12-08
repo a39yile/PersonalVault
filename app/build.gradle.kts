@@ -16,8 +16,8 @@ android {
         applicationId = "com.personalvault.vault"
         minSdk = 26
         targetSdk = 37
-        versionCode = 5
-        versionName = "0.1.4"
+        versionCode = 6
+        versionName = "0.2.0"
 
         // 显式声明支持的 ABI，不依赖默认行为：
         // 32 位 ARM（armeabi-v7a）与 64 位 ARM 都要保证带全 ML Kit 条码识别的原生库，
@@ -29,8 +29,14 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            // 阶段3 起开启混淆：类名/方法名重命名是静态防护的第一道，
+            // 也是让后续加壳工具能真正处理 DEX 的前提。
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
         debug {
             isMinifyEnabled = false

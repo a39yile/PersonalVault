@@ -5,6 +5,50 @@ Personal Vault — Android 优先的个人密码管理器。
 
 ---
 
+## v0.2.0 (versionCode 6) — 2026-12-08 20:15
+
+**阶段3 收尾 + 语言包文档 + R8 混淆 + XopProtector 加固**
+
+功能变更：
+
+- **验证码改为双击复制**：`combinedClickable(onDoubleClick=复制)`，
+  单击只弹「双击卡片复制验证码」提示，避免滑动列表时误复制；列表上方有常驻提示
+- **显式声明 ABI**：`ndk.abiFilters = armeabi-v7a / arm64-v8a / x86 / x86_64`。
+  已验证 `lib/armeabi-v7a/libbarhopper_v3.so` 的 ELF `e_machine=0x28`（ARM 32 位），
+  32 位设备上扫码可用
+
+工程与安全：
+
+- **release 开启 R8**（`isMinifyEnabled` + `isShrinkResources`），
+  新增 `app/proguard-rules.pro`：保留数据模型字段名（否则已落盘 JSON 读不出来）、
+  保留自有包类名（加固工具靠包前缀识别业务类）。包体 45.7MB → 30.0MB
+- **XopProtector 0.8.6 加固**（Apache-2.0，纯本地）。
+  发现并解决了「纯 Compose 项目默认加固不到 DEX」的问题：
+  工具对含 `Landroidx/compose/` 的混合 DEX 会 `KEEP_FULL_UNPROTECTED`，
+  把原始 DEX 整份留在包里，抽空方法数为 0。
+  以 opt-in 开关 `--allow-compose-strip` 绕过该保护（不改默认行为）后：
+  - `plain_mode=STRIPPED`，业务类 116 个全部剥离
+  - 抽空方法 1447 个，`code.bin` 188KB，载荷 PDX1 加密
+  - **明文 DEX 中业务类定义：116 → 0**；
+    `personalvault_master_key`、Base32 字母表、`AES/GCM/NoPadding` 等特征串全部消失
+  - 入口替换为壳 `ProxyApplication`；RASP + DEX/code/bitcode HMAC + 签名证书绑定
+  - `--no-protect-so`：本项目无自研 native，保护 ML Kit 的 so 只有风险没有收益
+- 详见 [docs/hardening.md](docs/hardening.md)（含根因、复现命令、校验方法、局限说明）
+
+文档：
+
+- 新增 [docs/language-pack.md](docs/language-pack.md)：语言包 JSON 完整写法
+  （必填字段、`id` 正则、占位符规则、`\n` 换行、回退链、常见报错）
+- `scripts/`：语言包生成与校验、DEX `class_defs` 校验、XopProtector 补丁脚本
+
+产物（加固版，签名与既有安装一致，可覆盖安装不丢数据）：
+
+- APK：33,276,799 字节
+  SHA-256 `ea370b2be0969a2f9e6edab62e0f9996a85b83d393b80135c58df9d1baf10e13`
+- 构建日志：`docs/build-logs/v0.2.0-build.log`、`v0.2.0-hardening.log`
+
+> 加固只提高逆向成本，不等于不可破解；本项目仍未经独立安全审计，建议只放测试数据。
+
 ## v0.1.4 (versionCode 5) — 2026-12-08 19:25
 
 **阶段3：TOTP / 2FA 验证码 + 多语言**
