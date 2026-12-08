@@ -32,7 +32,13 @@ def parse(path):
         defined.append(types[idx])
     return defined
 
-pref = 'Lcom/personalvault/'
+# 业务类描述符前缀：默认取当前 applicationId，也可用第一个参数覆盖
+pref = sys.argv[1] if len(sys.argv) > 1 else 'Lio/github/a39yile/keysggg/'
+if not pref.startswith('L'):
+    pref = 'L' + pref.replace('.', '/')
+if not pref.endswith('/'):
+    pref += '/'
+print(f"业务类前缀: {pref}\n")
 total_biz = 0
 for f in sorted(glob.glob('classes*.dex')):
     d = parse(f)

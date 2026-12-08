@@ -5,6 +5,83 @@ Personal Vault — Android 优先的个人密码管理器。
 
 ---
 
+## v0.2.1 (versionCode 7) — 2026-12-08 21:45
+
+**包名重命名 + Istaroth 统一签名 + 设置页项目地址 + 一批体验修复**
+
+> ⚠️ 破坏性变更：applicationId 与签名证书同时更换，**不能覆盖安装 v0.2.0 及更早版本**，
+> 需卸载旧包后全新安装。旧档案数据（`vault*.enc` 与 Android Keystore 密钥）不迁移
+> ——本次按「不管能不能保存数据」处理。
+
+变更：
+
+- **包名**：`com.personalvault.vault` → `io.github.a39yile.keysggg`。
+  同步更新了 `namespace` / `applicationId`、全部 Kotlin 包声明与目录结构、
+  R8 keep 规则、加固 `--hollow-prefix`、`scripts/dexcheck.py` 默认前缀。
+  FileProvider authority 走 `${applicationId}.fileprovider`，自动跟随。
+- **签名统一为 Istaroth（伊斯塔露）**：新增 `keystore/Istaroth.jks`，
+  证书 DN 各字段、别名、文件名全部为 `Istaroth`
+  （`CN=Istaroth, OU=Istaroth, O=Istaroth, L=Istaroth, ST=Istaroth, C=CN`，
+  RSA 2048 / SHA256withRSA，有效期 10000 天，至 2054-04-25）。
+  `debug` 与 `release` 两个 buildType 都绑定该 signingConfig，
+  XopProtector 加固重签也用同一把 → **装到设备上的任何包证书都一致**。
+  证书 SHA-256 `e18c632661b8d1063bf872a165f0d51b9760c499d22d827499e87a3ade182d41`。
+  - `*.jks` 与 `keystore.properties` 已在 `.gitignore` 中（公开仓库不泄露签名密钥）；
+    缺失时构建自动退回未签名并打印 `[Istaroth]` 警告，他人 clone 也能编译。
+  - 备份：`/sdcard/01/Istaroth.jks` + `/sdcard/01/Istaroth-签名说明.md`。
+- **Android Keystore 主密钥别名**：`personalvault_master_key` → `Istaroth_master_key`。
+- **设置页新增「项目与开源」分区**：
+  - 本项目地址 https://github.com/a39yile/PersonalVault
+  - 引用项目地址 10 条：COUI、Jetpack Compose、Camposer、AndroidX CameraX、
+    ML Kit Barcode Scanning、kotlinx.serialization、Kotlin、OPPO Sans、Roboto、XopProtector
+  - 点击整行或右侧图标交给系统浏览器打开，另一个图标一键复制 URL；
+    「关于」里新增显示当前包名，便于核对装的是哪个包。
+  - 数据源集中在 `ui/about/ProjectLinks.kt`，新增依赖只要加一行；
+    用途说明走 i18n key（中英各 +20 键，共 183 键），第三方语言包也能翻译。
+  - 应用仍然**没有 INTERNET 权限**：打开链接由系统浏览器完成，应用自身不发网络请求。
+- **README 重写**：已实现 / 未实现功能分开列，未实现的一律在文字后标注「（正在开发中）」；
+  新增签名说明与设置页说明。
+- 加固脚本收进仓库 `scripts/harden.sh`（读 `keystore.properties`，
+  加固后自动跑 `dexcheck.py` 与 `apksigner` 双重校验）。
+
+加固结果（与 v0.2.0 同等强度，日志 `docs/build-logs/v0.3.0-hardening.log`）：
+
+- `plain_mode=STRIPPED`，业务类 118 个全部剥离；明文 DEX 中业务类定义 **118 → 0**
+- 抽空方法 1480 个，`code.bin` 192,768 字节
+- `app_sign_sha256=e18c6326…`（绑定 Istaroth 证书）、`risk_flags=0x32`、`rasp_action=2`
+- 产物 `PersonalVault_0.3.0_keysggg.apk`，33,395,583 字节
+  SHA-256 `b6aea2f45d0a5366b7b344418a7f142c0dd648299b0c195d206041628fcab80f`
+
+> ⚠️ 上述加固包**已搁置不交付**：用户决定「项目大体完成后再加固」。
+> 且真机验证发现加固与否都会扫码闪退（见下），加固前必须先解决。
+
+同批体验修复与新增（未发布）：
+
+- **主题选择持久化**：皮肤与亮度写入 SharedPreferences，重启后保持（此前只在内存）。
+- **修「切皮肤跳回主页」**：M3↔COUI 切换会换掉 `ProvideTheme` 这个 composable 函数，
+  Compose 视其为不同调用点而重启整棵子树、清空 `remember` 的导航状态。
+  用 `movableContentOf` 让内容连状态一起搬进新主题。
+- **修「顶部一条颜色不一致」**：`contentSafePadding()` 让出的状态栏区域露的是窗口背景
+  （跟系统浅色主题走）。改为整窗铺 `tokens.background`，并用
+  `WindowCompat.InsetsController` 让状态栏/导航栏图标颜色跟随应用内明暗设置。
+- **修扫码闪退**（真机崩溃日志定位）：R8 把 ML Kit 组件注册器的无参构造删了 ——
+  注册器只被 manifest metadata 以字符串引用、靠反射实例化，R8 看不见。
+  日志特征：`NoSuchMethodException: ...CommonComponentRegistrar.<init> []` →
+  `BarcodeScanning.getClient()` 取到 null → 扫码页构造分析器 NPE。
+  修复：`proguard-rules.pro` 加 `-keep class com.google.mlkit.** { *; }`。
+- **崩溃日志导出**：`CrashReporter` 全局 UncaughtExceptionHandler 落盘堆栈+设备信息
+  （`filesDir/crashlogs/`，最多 8 份），设置页「诊断」分区可导出（含本进程 logcat）/清除。
+  本次扫码闪退就是靠它定位的。
+- **密码多选删除**：列表长按进入多选，工具条提供 已选数量/全选/删除所选/退出，
+  删除前有确认框；`VaultRepository.deleteMany` 一次 mutate 只落盘一次。
+- **TOTP 导入补名称/服务商**：导入器重写为递归 JSON 扫描，覆盖 Aegis / 2FAS /
+  andOTP / Bitwarden / 自家格式，新增 Google Authenticator 迁移二维码
+  （`otpauth-migration://` protobuf 解码）；`Issuer:账号` 形式的 label 会拆分；
+  同一密钥去重时保留名称最全的一条。
+- **设置页引用项目折叠**：默认只展开前 3 条，其余「展开其余 N 项」。
+
+---
+
 ## v0.2.0 (versionCode 6) — 2026-12-08 20:15
 
 **阶段3 收尾 + 语言包文档 + R8 混淆 + XopProtector 加固**
@@ -162,9 +239,20 @@ ABI 支持：在 `defaultConfig.ndk.abiFilters` 显式声明
 ~~阶段1 工程与 UI 架构~~ ✅ → ~~阶段2 普通密码管理 + 多档案~~ ✅ →
 ~~阶段3 TOTP/2FA~~ ✅（v0.2.0，真机验证通过）→ ~~多语言~~ ✅（内置中英 + 可导入语言包）→
 ~~R8 混淆 + XopProtector 加固~~ ✅（v0.2.0，真机验证通过）→
+~~包名/签名重命名（`io.github.a39yile.keysggg` + Istaroth）与设置页项目地址~~ ✅（未发布）→
+**阶段3.5 主密码 + Argon2id 密钥派生**（当前密钥仅由 Android Keystore 保护，
+手机解锁后任何拿到设备的人都能看全部密码，是真实安全缺口；改存储格式需兼容迁移）→
 阶段4 自动填充（Autofill / CredentialProvider）→
-阶段5 WebDAV 同步（坚果云优先）→ 阶段6 Passkey → 阶段7 主题扩展 → 阶段8 安全测试与发布。
+阶段6 Passkey → 阶段7 主题扩展 → 阶段8 安全测试与发布 →
+WebDAV 加密同步（**已降低优先级，排到最后**；不再指定坚果云优先，实现时再定服务端）→
+阶段9 主题扩展收尾。
 
-待办：独立随机密码工具页入口（生成器逻辑已具备，复用即可）。
+> 顺序说明：主密码层建议排在 Autofill 之前——在没有主密码的情况下做自动填充，
+> 等于把凭据更方便地喂给其它 App。
+
+待办：
+
+- 仓库尚无 LICENSE 文件（引用项目清单已在设置页列出，本项目自身的许可证待定）
+- v0.3.0 真机验证：能否安装启动、设置页「项目与开源」能否正常打开/复制链接
 
 > 开发阶段仅使用测试数据。未经独立安全审查，请勿存放真实重要密码。

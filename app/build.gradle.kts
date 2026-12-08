@@ -1,5 +1,21 @@
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.gradle.api.tasks.compile.JavaCompile
+import java.util.Properties
+
+// ---------- 签名：Istaroth（伊斯塔露） ----------
+// debug / release 与后续加壳重签全部使用同一把 Istaroth 密钥。
+// keystore/Istaroth.jks 与 keystore.properties 都在 .gitignore 里（签名密钥不入库），
+// 二者缺失时自动退回未签名构建，方便他人在无密钥环境下编译验证。
+// 备份：/sdcard/01/Istaroth.jks、/sdcard/01/Istaroth-签名说明.md
+val istharothProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val istharothStore = rootProject.file(istharothProps.getProperty("storeFile", "keystore/Istaroth.jks"))
+val istharothReady = istharothStore.exists() && istharothProps.getProperty("storePassword") != null
+if (!istharothReady) {
+    logger.warn("[Istaroth] 未找到 keystore/Istaroth.jks 或 keystore.properties，本次构建不签名。")
+}
 
 plugins {
     id("com.android.application")
@@ -9,21 +25,30 @@ plugins {
 }
 
 android {
-    namespace = "com.personalvault.vault"
+    namespace = "io.github.a39yile.keysggg"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.personalvault.vault"
+        applicationId = "io.github.a39yile.keysggg"
         minSdk = 26
         targetSdk = 37
-        versionCode = 6
-        versionName = "0.2.0"
+        versionCode = 7
+        versionName = "0.2.1"
 
         // 显式声明支持的 ABI，不依赖默认行为：
         // 32 位 ARM（armeabi-v7a）与 64 位 ARM 都要保证带全 ML Kit 条码识别的原生库，
         // x86/x86_64 保留给模拟器调试。
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+        }
+    }
+
+    signingConfigs {
+        create("istharoth") {
+            storeFile = istharothStore
+            storePassword = istharothProps.getProperty("storePassword", "")
+            keyAlias = istharothProps.getProperty("keyAlias", "istaroth")
+            keyPassword = istharothProps.getProperty("keyPassword", "")
         }
     }
 
@@ -37,9 +62,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            if (istharothReady) signingConfig = signingConfigs.getByName("istharoth")
         }
         debug {
             isMinifyEnabled = false
+            // debug 也用 Istaroth：保证「装到设备上的任何包」都是同一把签名
+            if (istharothReady) signingConfig = signingConfigs.getByName("istharoth")
         }
     }
 
@@ -102,6 +130,9 @@ dependencies {
     implementation("io.github.ujizin:camposer:1.0.3")
     implementation("io.github.ujizin:camposer-code-scanner:1.0.3")
     implementation("androidx.camera:camera-core:1.5.3")
+    // 相册图片识别二维码：camposer 把 ML Kit 当 implementation 依赖（编译期不暴露），
+    // 这里显式引入同版本（17.3.0，与 camposer v1.0.3 对齐），扫码页直接调 BarcodeScanning。
+    implementation("com.google.mlkit:barcode-scanning:17.3.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

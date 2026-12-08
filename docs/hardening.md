@@ -46,7 +46,7 @@ isShrinkResources = true
 
 - **必须保留数据模型的字段名**：`vault.enc` 内部 JSON 用字段名作 key，
   改名会导致已落盘的老数据读不出来。
-- **保留自有包的类名**（`-keep class com.personalvault.vault.** { *; }`）：
+- **保留自有包的类名**（`-keep class io.github.a39yile.keysggg.** { *; }`）：
   XopProtector 靠 applicationId 包前缀识别业务类。R8 默认把类抹平成
   根包短名（`La00;`），实测会让工具只认出 21 个业务类、加固退化。
   这些类名随后会被整类剥离加密，所以留名不构成静态泄露。
@@ -82,15 +82,22 @@ gradle :packer:jar     # → packer/build/libs/protector-packer-0.8.6.jar
 不必在本机跑 NDK 构建：
 
 ```sh
-java -jar protector-packer.jar app-release-unsigned.apk \
-  -o /abs/path/PersonalVault_0.2.0_xop.apk \
+sh scripts/harden.sh app/build/outputs/apk/release/app-release.apk \
+  /abs/path/PersonalVault_0.3.0_keysggg.apk
+```
+
+`scripts/harden.sh` 展开后等价于（v0.3.0 起包名与签名都已变更）：
+
+```sh
+java -jar protector-packer.jar app-release.apk \
+  -o /abs/path/PersonalVault_0.3.0_keysggg.apk \
   --shell-dir shell-files \
   --profile aggressive \
-  --hollow-prefix Lcom/personalvault/vault/ \
+  --hollow-prefix Lio/github/a39yile/keysggg/ \
   --allow-compose-strip \
   --no-protect-so \
-  --keystore ~/.android/debug.keystore --alias androiddebugkey \
-  --storepass android --keypass android
+  --keystore keystore/Istaroth.jks --alias istharoth \
+  --storepass Istaroth --keypass Istaroth
 ```
 
 参数说明：
@@ -100,7 +107,13 @@ java -jar protector-packer.jar app-release-unsigned.apk \
 | `--no-protect-so` | 本项目没有自研 native 代码，只有 ML Kit 的 `libbarhopper_v3.so`。保护它没有收益，却有让扫码崩溃的风险 |
 | `-o` 用**绝对路径** | 工具 bug：输出名不含目录时 `getParentFile()` 为 null，最后一步 NPE |
 | `--keystore` 必给 | 未签名输入没有 Signing Block，工具取不到证书指纹会抛 `No APK Signing Block` |
-| 用 **debug keystore** | 与设备上已安装版本同证书 → 可覆盖安装，**不会清掉已存的档案与 TOTP 数据** |
+| 用 **Istaroth keystore** | 与 Gradle 构建同一把密钥（见 README「签名」）。壳会把该证书指纹写进 `app_sign_sha256` 做运行时绑定，**换成别的密钥签名，加固包会拒绝启动** |
+| `--hollow-prefix` | 必须跟 applicationId 一致（v0.3.0 = `Lio/github/a39yile/keysggg/`）。改包名忘了改这里，业务类就不会被抽空 |
+
+> v0.2.0 及之前用的是 `~/.android/debug.keystore`（`alias=androiddebugkey`），
+> 那时是为了「与设备已装版本同证书 → 覆盖安装不丢数据」。
+> v0.3.0 包名与签名一起换了，本来就无法覆盖安装，故不再沿用 debug keystore。
+
 
 ## 3. 加固效果（v0.2.0 实测）
 

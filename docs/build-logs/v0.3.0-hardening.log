@@ -1,0 +1,114 @@
+XOP: --allow-compose-strip ON (DexPool fragile guard bypassed; business classes are stripped from root DEX)
+keystore ok alias=istaroth cert_sha256=e18c632661b8d106…
+unzip: 0/339 (0%)
+unzip: 34/339 (10%)
+unzip: 68/339 (20%)
+unzip: 102/339 (30%)
+unzip: 136/339 (40%)
+unzip: 170/339 (50%)
+unzip: 204/339 (60%)
+unzip: 238/339 (70%)
+unzip: 272/339 (80%)
+unzip: 306/339 (90%)
+unzip: 339/339 (100%)
+Preserved 4 case-colliding ZIP entries under .csstore/
+Preserved STORED entries from input: 150
+SO compressed-size map entries=16
+Original Application: null
+Package: io.github.a39yile.keysggg
+Hollow policy: profile=aggressive mode=allowlist=1 prefix(es) app=Lio/github/a39yile/keysggg/
+True-VMP policy: payment=on industry=off prefixes=0 industry_scope=Lio/github/a39yile/keysggg/ (profile=aggressive, payment_src=default, industry_src=default)
+app_sign_sha256 from --keystore
+PVM2 morph isa_id=2 op_count=50 imm_xor=on
+Business prefix discovery: parent_prefix=on auto_discover=on min_classes=8 app_cross_vendor_leaf=on business_exact=on ambiguous_exact=on
+Business prefix vendor_root=Lio/github/
+Business prefixes added (1):
+  + parent:Lio/github/a39yile/
+Business prefix skips (10):
+  - manifest-skip-deny:androidx.core.content.FileProvider
+  - manifest-skip-deny:androidx.camera.core.impl.MetadataHolderService
+  - manifest-skip-deny:com.google.mlkit.common.internal.MlKitComponentDiscoveryService
+  - manifest-skip-deny:com.google.mlkit.common.internal.MlKitInitProvider
+  - manifest-skip-deny:com.google.android.gms.common.api.GoogleApiActivity
+  - manifest-skip-deny:androidx.startup.InitializationProvider
+  - manifest-skip-deny:androidx.profileinstaller.ProfileInstallReceiver
+  - manifest-skip-deny:com.google.android.datatransport.runtime.backends.TransportBackendDiscovery
+  - manifest-skip-deny:com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService
+  - manifest-skip-deny:com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver
+Startup-plain: auto Application/LAUNCHER off
+Dex class-split: app_prefix=Lio/github/a39yile/keysggg/ business_prefixes=1 (plain=strip business; fragile→KEEP_FULL_UNPROTECTED)
+[XOP-DEX-SPLIT] classes.dex plain=4941 business=118 plain_mode=STRIPPED plain_file=classes.dex biz_file=classes.dex
+Dex class-split done: plain_dexes=1 business_dexes=1 plain_classes=4941 business_classes=118 unprotected_plain=0
+Hollowed classes.dex methods=1480
+Auto True-VMP (alipay|/wxapi/): types=0 methods=0
+PVM2 admission: candidates=0 attempted=0 success=0 fallback=0 rate=0.0%
+PVM2 skip reasons: unsupported_opcode=0 too_many_regs=0 try_catch=0 branch=0 type=0 other=0
+TRUE_VMP unsupported opcodes (count): {}
+Wrote code.bin v4 size=192768 dexes=[0]
+dexes.zip entries=1 (class-split); plain_kept=1
+Encrypted dexes.zip as PDX1 size=61756
+Embedded shell dex: /var/minis/mounts/01/xop-engine/shell-files/dex/classes.dex
+Embedding shell libs for input ABIs: [arm64-v8a, armeabi-v7a, x86, x86_64]
+Embedded armeabi-v7a/libc++_shared.so
+Encrypted .bitcode (RC4) + K_master slot in libprotector.so offset=0x58c50 size=23332
+Wrote K_wrap slot in libprotector.so .protwrap offset=0x60898
+Embedded armeabi-v7a/libprotector.so
+Embedded armeabi-v7a/libshadowhook.so
+Embedded arm64-v8a/libc++_shared.so
+Encrypted .bitcode (RC4) + K_master slot in libprotector.so offset=0x7e354 size=28600
+Wrote K_wrap slot in libprotector.so .protwrap offset=0x882a0
+Embedded arm64-v8a/libprotector.so
+Embedded arm64-v8a/libshadowhook.so
+Embedded x86/libc++_shared.so
+Encrypted .bitcode (RC4) + K_master slot in libprotector.so offset=0x8e5f0 size=35976
+Wrote K_wrap slot in libprotector.so .protwrap offset=0x9b4c0
+Embedded x86/libprotector.so
+Embedded x86_64/libc++_shared.so
+Encrypted .bitcode (RC4) + K_master slot in libprotector.so offset=0x904b0 size=33174
+Wrote K_wrap slot in libprotector.so .protwrap offset=0x9df30
+Embedded x86_64/libprotector.so
+Hybrid plain DEX → classes2.dex (from classes.dex)
+app_sign_sha256=e18c632661b8d1063bf872a165f0d51b9760c499d22d827499e87a3ade182d41 risk_flags=0x32 rasp_action=2 report_enabled=true protect_so=false so_decrypt_mode=lazy so_diag=false vmp_lru=32 dex_hmac=set code_hmac=set code_methods_hmac=set bitcode_hmac=4 encrypt_assets=false dex_scan_compat=true res_protect=false detect_proxy=false pin_certs=0
+generated junk class count: 80 size=22988
+Embedded junk dex as classes3.dex
+repack: 0/355 (0%)
+repack: 36/355 (10%)
+repack: 71/355 (20%)
+repack: 107/355 (30%)
+repack: 142/355 (40%)
+repack: 178/355 (50%)
+repack: 213/355 (60%)
+repack: 249/355 (70%)
+repack: 284/355 (80%)
+repack: 320/355 (90%)
+repack: 355/355 (100%)
+Repacked APK STORED entries=150
+resources.arsc: STORED size=286072
+unsigned apk size=33249149
+zipalign: starting
+zipalign: using sdk /opt/android-sdk/build-tools/37.0.0/zipalign
+sdk zipalign rc=0 args=-P 16 -f 4
+resources.arsc: STORED size=286072
+aligned apk size=33361847
+signing file size=33361847
+Signed OK size=33395583
+=== size_report ===
+{
+  "input_mb": 28.686,
+  "output_mb": 31.849,
+  "delta_mb": 3.163,
+  "delta_pct": 11.03,
+  "protect_so": false,
+  "est_so_delta_mb": 0,
+  "budget_truncated": false,
+  "so_encrypted": [],
+  "so_skipped_budget": [],
+  "so_skipped_policy": [],
+  "so_skipped_reloc": [],
+  "top_delta_contributors": []
+}
+Wrote /var/minis/workspace/out/Log/PersonalVault_0.3.0_keysggg-size_report.json
+Protected APK: /var/minis/workspace/out/PersonalVault_0.3.0_keysggg.apk
+
+=== 校验：明文 DEX 中业务类定义应为 0 ===
+mktemp: : No such file or directory
