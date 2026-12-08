@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 简单的保险库/盾牌图标（白色），居中，安全区约 66x66 -->
+    <group android:scaleX="0.9" android:scaleY="0.9"
+        android:pivotX="54" android:pivotY="54">
+        <path
+            android:pathData="M54,28 L72,36 L72,52 C72,64 64,72 54,80 C44,72 36,64 36,52 L36,36 Z"
+            android:fillColor="#FFFFFF" />
+        <!-- 锁孔：同心圆 + 竖线，用描边实现（透明填充避免与矢量填充混淆） -->
+        <path
+            android:pathData="M54,46 a6,6 0 1,0 0,12 a6,6 0 1,0 0,-12 M54,52 L54,60"
+            android:fillColor="#00FFFFFF"
+            android:strokeColor="#3D5AFE"
+            android:strokeWidth="3"
+            android:strokeLineCap="round" />
+    </group>
+</vector>

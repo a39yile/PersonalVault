@@ -1,0 +1,70 @@
+package com.personalvault.vault.ui.theme
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
+/**
+ * 可选的主题皮肤 (UI Style)。
+ *
+ * Material — Jetpack Compose 官方 Material 3（默认）
+ * COUI      — ColorOS 17 风格的 COUI 皮肤（io.github.suqi8.coui.kmp）
+ * 未来可在这里追加第三 、第四套第三方皮肤。
+ */
+enum class UiStyle(val displayName: String) {
+    Material("Material 3"),
+    COUI("COUI"),
+}
+
+/** 主题亮度模式。 */
+enum class ThemeMode(val displayName: String) {
+    System("跟随系统"),
+    Light("浅色"),
+    Dark("深色"),
+}
+
+/**
+ * 主题状态：当前皮肤 + 当前亮度模式。
+ * 用可变状态保存，切换后自动通知 Compose 重组。
+ */
+class ThemeState {
+    var style by mutableStateOf(UiStyle.Material)
+    var mode by mutableStateOf(ThemeMode.System)
+}
+
+/**
+ * 主题提供者接口（对应需求文档 3.1 的 ThemeProvider）。
+ *
+ * 业务代码通过它拿到当前生效的 [DesignTokens] 和 [UiStyle]，从而渲染界面；
+ * 不直接 import 任何具体的 M3 或 COUI 组件，保证 UI 可替换。
+ */
+interface ThemeProvider {
+    val style: UiStyle
+    val tokens: DesignTokens
+
+    /**
+     * 用当前主题包一层界面内容。
+     * 实现方负责正确提供 Material3 / COUI 各自的 CompositionLocal，
+     * 这样页面里可以放心使用对应的组件库。
+     */
+    @Composable
+    fun ProvideTheme(content: @Composable () -> Unit)
+}
+
+/**
+ * 线程安全的全局主题状态。
+ * 阶段1先放在内存里；后续阶段可用 DataStore 持久化用户选择。
+ */
+object ThemeStateHolder {
+    private var _state = ThemeState()
+    val state: ThemeState get() = _state
+
+    fun setStyle(newStyle: UiStyle) {
+        _state.style = newStyle
+    }
+
+    fun setMode(newMode: ThemeMode) {
+        _state.mode = newMode
+    }
+}
