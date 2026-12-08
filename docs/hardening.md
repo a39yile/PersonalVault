@@ -69,6 +69,11 @@ gradle :packer:jar     # → packer/build/libs/protector-packer-0.8.6.jar
 
 > 风险自留：绕过该保护意味着 Compose 类会被 DexPool 重写，
 > 存在 `IncompatibleClassChangeError` 的可能，**必须真机验证**。
+>
+> **v0.2.0 实测结论：真机运行正常**，未出现 `IncompatibleClassChangeError`；
+> 壳解密还原、1447 个抽空方法回填、RASP 均未导致启动异常，
+> 既有加密档案可正常读取。该方案在本项目（Compose BOM 2026.09.00 / AGP 9.4.1 /
+> minSdk 26 / targetSdk 37）上可用；换 Compose 版本或升级工具后仍需重测。
 
 ### 2.3 加固命令（可复现）
 
