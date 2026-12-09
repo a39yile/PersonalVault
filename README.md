@@ -6,6 +6,7 @@ Android 优先的个人密码管理器 · 全程在手机 Linux 沙箱内由 AI 
 - **签名**：所有构建类型（debug / release / 加固重签）统一使用 `Istaroth` 密钥，见 [签名说明](#签名)
 - **测试机型**：一加 13（OnePlus 13）· 系统版本 `PJZ110_17.0.1.202`（Android 17）
   （同一信息也写在 CHANGELOG 与应用内 设置 → 关于）
+- **许可证**：[Apache License 2.0](LICENSE)（Copyright 2026 a39yile）
 
 > ⚠️ 开发阶段项目：仅使用测试数据，未经独立安全审查，请勿存放真实重要密码。
 > ⚠️ 当前交付**未加固**构建；APK 加固（XopProtector）推迟到项目大体完成后进行。
